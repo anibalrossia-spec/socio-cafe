@@ -518,6 +518,12 @@ window.VGSubs = (function () {
     if (document.getElementById('vgs-css')) return;
     var s = document.createElement('style'); s.id = 'vgs-css';
     s.textContent = [
+      '.vgs-trial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:12px 0;padding:16px 18px;background:#fff;color:#2A2730;border:1px solid #E5E0EC;border-radius:20px;box-shadow:0 6px 20px rgba(42,39,48,.08);font:15px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;color-scheme:light}',
+      '.vgs-ring{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#9C7FD0 var(--p),#F0EBF6 0);position:relative}',
+      '.vgs-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}',
+      '.vgs-ring b{position:relative;display:flex;flex-direction:column;align-items:center;font-size:24px;font-weight:800;line-height:1;color:#2A2730}.vgs-ring small{font-size:11px;font-weight:600;color:#6B6575;margin-top:2px}',
+      '.vgs-trial h3{margin:0 0 4px;font-size:17px;font-weight:800;line-height:1.25;color:#2A2730}.vgs-trial p{margin:0 0 10px;font-size:14px;color:#6B6575}',
+      '.vgs-trial button{border:0;border-radius:999px;padding:8px 16px;font:700 13.5px inherit;font-family:inherit;background:#2A2730;color:#fff;cursor:pointer}.vgs-trial button:hover{background:#9C7FD0}',
       '.vgs-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(42,39,48,.62);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px;font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:light}',
       '.vgs-card{--bg:#fff;--soft:#F5F2F9;--line:#E5E0EC;--ink:#2A2730;--muted:#6B6575;--accent:#CDB8E8;--accent-strong:#9C7FD0;--dark:#2A2730;background:var(--bg);color:var(--ink);border-radius:22px;max-width:900px;width:100%;margin:auto;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}',
       '.vgs-card h2{margin:0 0 4px;font-size:24px;line-height:1.2;letter-spacing:-.01em}.vgs-card p{margin:0}.vgs-mut{color:var(--muted);font-size:14px}',
@@ -663,10 +669,32 @@ window.VGSubs = (function () {
     pillEl.onclick = function () { showPlans(cur && cur.opts, cur && cur.st, false); };
     document.body.appendChild(pillEl);
   }
+  // Tarjeta de prueba gratis (igual que en Cartera): se dibuja en cada <div data-vgs-trial> de la app
+  var trialObs = null;
+  function trialHTML(st) {
+    var total = Math.max(1, Math.round((st.trialEnd - st.trialStart) / DAY)), pct = Math.max(0, Math.min(100, Math.round(st.days / total * 100)));
+    return '<div class="vgs-trial"><div class="vgs-ring" style="--p:' + pct + '%"><b>' + st.days + '<small>' + (st.days === 1 ? 'día' : 'días') + '</small></b></div>' +
+      '<div><h3>Prueba gratis de 2 meses</h3><p>Usá todo sin límites hasta el ' + fdate(st.trialEnd) + '. Después elegís el plan que te quede mejor.</p><button type="button" data-vgs-verplanes>Ver planes</button></div></div>';
+  }
+  function fillTrial() {
+    var st = cur && cur.st, html = st && st.state === 'prueba' ? trialHTML(st) : '';
+    if (html) css();
+    document.querySelectorAll('[data-vgs-trial]').forEach(function (el) {
+      if (el.getAttribute('data-vgs-k') === html) return;
+      el.setAttribute('data-vgs-k', html); el.innerHTML = html;
+      var b = el.querySelector('[data-vgs-verplanes]'); if (b) b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); showPlans(cur && cur.opts, cur && cur.st, false); };
+    });
+    if (!trialObs && window.MutationObserver && document.body) {
+      var pend = false;
+      trialObs = new MutationObserver(function () { if (pend) return; pend = true; setTimeout(function () { pend = false; fillTrial(); }, 0); });
+      trialObs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
   function apply() {
     if (!cur || !cur.st) return;
     if (cur.st.state === 'vencido') { pill(null); showPlans(cur.opts, cur.st, true); }
     else { hideBlock(); pill(cur.st); }
+    fillTrial();
   }
   function onData(d) {
     if (!cur) return;
@@ -700,7 +728,7 @@ window.VGSubs = (function () {
   }
   function stop() {
     if (cur && cur.unsub) { try { cur.unsub(); } catch (_) {} }
-    cur = null; hideBlock(); pill(null);
+    cur = null; hideBlock(); pill(null); fillTrial();
   }
 
   // ---------- soporte ----------
@@ -1544,6 +1572,7 @@ function viewPanel(){
   return '<section class="stack" style="gap:22px">'+
     '<div class="panel-h"><div class="id">'+logoHTML(c,64)+'<div style="min-width:0"><span class="eyebrow">Mi cafetería</span><h1>'+esc(c.nombre)+'</h1></div></div>'+
     '<div class="inline"><span class="pill '+(v.open?'ok':'bad')+'">Canje '+(v.open?'abierto':'cerrado')+' · '+esc(v.desde)+'–'+esc(v.hasta)+'</span><button class="btn sm danger" data-logout>Cerrar sesión</button></div></div>'+
+    (S.soporte?'':'<div data-vgs-trial></div>')+
     
     '<div class="tabs" role="tablist">'+tabs.map(function(t){return '<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>'+
     body+'</section>';
