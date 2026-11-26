@@ -636,7 +636,7 @@ window.VGSubs = (function () {
     return (blocking ? '' : '<button class="vgs-x" data-vgs-close aria-label="Cerrar">×</button>') + aviso +
       '<div class="vgs-center"><span class="vgs-eyebrow">Planes y precios</span><h2>Elegí el plan para tu negocio</h2><p class="vgs-mut" style="font-size:16px">Pagá por mes, por trimestre o por año y ahorrá.</p></div>' +
       '<div class="vgs-billing" role="tablist">' + tabs + '</div><div class="vgs-plans">' + cards + '</div>' +
-      '<p class="vgs-mut vgs-center" style="margin-top:16px">Pagás con <b>Mercado Pago</b>: tarjeta de crédito, débito o dinero en cuenta.</p>' +
+      '<p class="vgs-mut vgs-center" style="margin-top:16px">Pagás con <b>Mercado Pago</b>.</p>' +
       '<hr class="vgs-sep"><div class="vgs-row" style="justify-content:center">' +
       (o.sid ? '<button class="vgs-btn light sm" data-vgs-paid>✅ Ya pagué: avisar por WhatsApp</button>' : '') +
       (blocking ? '<button class="vgs-btn light sm" data-vgs-recheck>↻ Ya me activaron</button><button class="vgs-btn light sm" data-vgs-logout>Cerrar sesión</button>' : '<button class="vgs-btn light sm" data-vgs-close>Cerrar</button>') +
@@ -1558,7 +1558,7 @@ function vgPlansSec(){
     '<div class="plans">'+
       '<div class="card plan" style="--plan:var(--ink)"><span class="eyebrow">Prueba gratis</span><h3 style="font-size:44px;line-height:1.05;margin:0">2 meses</h3><p class="muted" style="font-size:14px;margin:0">para cafeterías y bares</p><ul class="vgp-ul">'+['Cargá a todos tus socios','Tarjeta con tu logo para cada socio','Mostrador, mesas y estadísticas','Sin tarjeta para empezar'].map(function(t){return '<li><span>✓</span>'+t+'</li>'}).join('')+'</ul>'+
         (S.cafe?'<button class="btn lg" type="button" data-miplan style="margin-top:auto">💳 Ver mi plan</button>':'<button class="btn primary lg" type="button" data-newcafe style="margin-top:auto">Empezar gratis</button>')+'</div>'+
-      '<div class="card plan" style="--plan:var(--crema);position:relative"><span class="vgp-badge">Ahorrá 25%</span><span class="eyebrow" style="color:var(--crema)">Después de la prueba</span><h3 style="font-size:36px;line-height:1.05;margin:0">Esencial o Pro</h3><p class="muted" style="font-size:14px;margin:0">pago mensual, trimestral (−10%) o anual (−25%)</p><ul class="vgp-ul">'+['Pagás con Mercado Pago','Tarjeta de crédito, débito o dinero en cuenta','Tus datos quedan guardados','Soporte especializado'].map(function(t){return '<li><span style="color:var(--crema)">★</span>'+t+'</li>'}).join('')+'</ul>'+
+      '<div class="card plan" style="--plan:var(--crema);position:relative"><span class="vgp-badge">Ahorrá 25%</span><span class="eyebrow" style="color:var(--crema)">Después de la prueba</span><h3 style="font-size:36px;line-height:1.05;margin:0">Esencial o Pro</h3><p class="muted" style="font-size:14px;margin:0">pago mensual, trimestral (−10%) o anual (−25%)</p><ul class="vgp-ul">'+['Pagás con Mercado Pago','Tus datos quedan guardados','Soporte especializado'].map(function(t){return '<li><span style="color:var(--crema)">★</span>'+t+'</li>'}).join('')+'</ul>'+
         '<button class="btn lg vgp-cta" type="button" data-verplanes style="margin-top:auto">Ver planes y precios</button></div>'+
     '</div></section>';
 }
