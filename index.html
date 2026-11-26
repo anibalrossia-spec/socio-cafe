@@ -1560,7 +1560,7 @@ function viewRegistro(){
       '<div class="field full"><label class="lbl" for="r-user">Usuario</label><input class="inp" id="r-user" autocomplete="username" autocapitalize="none" data-k="usuario" value="'+esc(d.usuario||'')+'"><span class="help">De 3 a 30 letras o números, sin espacios.</span></div>'+
       '<div class="field"><label class="lbl" for="r-pass">Contraseña</label><input class="inp" id="r-pass" type="password" autocomplete="new-password"><span class="help">Al menos 6 caracteres.</span></div>'+
       '<div class="field"><label class="lbl" for="r-pass2">Repetir contraseña</label><input class="inp" id="r-pass2" type="password" autocomplete="new-password"></div>')+
-    '</div><p class="ferr" id="r-err">'+esc(S.err)+'</p>'+
+    '</div>'+(editing?'':'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer"><input type="checkbox" id="r-terms"'+(S.rterms?' checked':'')+' style="width:18px;height:18px;margin-top:2px;flex:none"><span>Acepto los <a href="https://ventiungo.ar/terminos/" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700;color:inherit">Términos y Condiciones</a> y la <a href="https://ventiungo.ar/terminos/#privacidad" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700;color:inherit">Política de Privacidad</a> de VentiunGo.</span></label>')+'<p class="ferr" id="r-err">'+esc(S.err)+'</p>'+
     '<div class="cta"><button class="btn primary lg" type="submit" '+(S.busy?'disabled':'')+'>'+(editing?'Guardar cambios':'Crear cuenta')+'</button><button class="btn lg" type="button" data-cancelreg>Cancelar</button></div>'+
   '</form><aside class="preview-side"><span class="eyebrow">Así la ven tus socios</span>'+membCard({nombre:d.nombre||'Tu cafetería',ciudad:d.ciudad,logo:d.logo,desde:d.desde,hasta:d.hasta},true)+'</aside></section>';
 }
@@ -2028,7 +2028,10 @@ document.addEventListener('submit',function(e){
     var nuevo=!S.cafe||S.newCafe;
     if(nuevo){
       var ru=($('#r-user')||{}).value,rp=($('#r-pass')||{}).value,rp2=($('#r-pass2')||{}).value,vm=validarUsuario(ru,rp,rp2);
-      if(vm){S.err=vm;render();return}
+      S.rterms=!!($('#r-terms')&&$('#r-terms').checked);
+      if(!vm&&!S.rterms)vm='Para crear la cuenta tenés que aceptar los Términos y Condiciones.';
+      if(vm){S.err=vm;render();if(ru&&$('#r-user'))$('#r-user').value=ru;return}
+      c.terminos=new Date().toISOString();
       S.busy=true;S.err='';render();
       var go=function(){return crearCafeteria(c,ru,rp)};
       (AUTH.currentUser?AUTH.signOut().then(go):go()).then(function(cid){S.busy=false;S.newCafe=false;S.draft=null;setActive(cid);S.view='panel';S.tab='socios';render();window.scrollTo(0,0);toast('Cuenta creada. Ya podés cargar socios.')},
