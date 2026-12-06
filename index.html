@@ -1049,9 +1049,13 @@ function viewSoporte(){
   var l=(S.dirAll||[]).slice().sort(function(a,b){return String(a.nombre).localeCompare(String(b.nombre))});
   return '<section class="stack" style="gap:18px;max-width:640px;margin:0 auto;width:100%"><div class="sec-h"><span class="eyebrow">Soporte VentiunGo</span><h1 style="font-size:clamp(26px,4vw,36px)">Elegí una cafetería</h1><p class="muted">Entrás a su panel para ver y ayudar con lo que necesite.</p></div>'+
     '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn" data-subplans>💳 Precios y links de pago</button><span class="muted" style="font-size:13px">Cada cafetería tiene 2 meses gratis; después ve los planes hasta que registres su pago con 💳.</span></div>'+
-    (l.length?'<div class="stack" style="gap:10px">'+l.map(function(c){var sd=S.subs?S.subs['sc-'+c.id]:undefined;return '<div style="display:flex;gap:8px;align-items:stretch"><button class="card" data-sop="'+esc(c.id)+'" style="display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;flex:1;min-width:0">'+logoHTML(c,40)+'<span style="min-width:0"><b>'+esc(c.nombre)+'</b><br>'+(S.subs?VGSubs.badge(sd):'<span class="muted" style="font-size:12px">…</span>')+'</span></button><button class="btn" data-subadm="'+esc(c.id)+'" title="Suscripción de '+esc(c.nombre)+'" aria-label="Suscripción de '+esc(c.nombre)+'">💳</button></div>'}).join('')+'</div>':'<p class="muted">Todavía no hay cafeterías registradas.</p>')+
+    (l.length?'<label class="inp" style="display:flex;align-items:center;gap:10px;cursor:text"><span aria-hidden="true">🔍</span><input id="sop-q" type="search" placeholder="Buscar cafetería…" value="'+esc(S.sopq||'')+'" autocomplete="off" style="border:0;background:transparent;outline:none;flex:1;min-width:0;font:inherit;color:inherit"></label><p class="muted" id="sop-n" style="font-size:13px;margin:-8px 0 0">'+sopCount(l)+'</p>':'')+
+    (l.length?'<div class="stack" style="gap:10px">'+l.map(function(c){var sd=S.subs?S.subs['sc-'+c.id]:undefined;return '<div data-sopn="'+esc(sopNorm(c.nombre))+'" style="display:'+(sopMatch(c.nombre)?'flex':'none')+';gap:8px;align-items:stretch"><button class="card" data-sop="'+esc(c.id)+'" style="display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;flex:1;min-width:0">'+logoHTML(c,40)+'<span style="min-width:0"><b>'+esc(c.nombre)+'</b><br>'+(S.subs?VGSubs.badge(sd):'<span class="muted" style="font-size:12px">…</span>')+'</span></button><button class="btn" data-subadm="'+esc(c.id)+'" title="Suscripción de '+esc(c.nombre)+'" aria-label="Suscripción de '+esc(c.nombre)+'">💳</button></div>'}).join('')+'</div>':'<p class="muted">Todavía no hay cafeterías registradas.</p>')+
     supCard()+'</section>';
 }
+function sopNorm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function sopMatch(n){var q=sopNorm(S.sopq);return !q||sopNorm(n).indexOf(q)>=0}
+function sopCount(l){var n=l.filter(function(c){return sopMatch(c.nombre)}).length;return S.sopq?(n?n+' de '+l.length+' cafeterías':'No hay cafeterías con “'+esc(S.sopq)+'”'):l.length+(l.length===1?' cafetería':' cafeterías')+'. Tocá la que quieras para entrar.'}
 function login(user,pass){
   var u=String(user||'').trim().toLowerCase();
   if(!u||!pass){S.loginErr='Usuario o contraseña incorrectos.';render();return}
@@ -2064,6 +2068,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   if(/^b-[npt]$/.test(e.target.id)){S.est[e.target.id[2]]=e.target.value;var bo=$('#b-out');if(bo)bo.innerHTML=estOut();return}
   if(e.target.id==='m-q'){S.q=e.target.value;S.sel=null;render();return}
+  if(e.target.id==='sop-q'){S.sopq=e.target.value;var tot=0;document.querySelectorAll('[data-sopn]').forEach(function(r){tot++;var q=sopNorm(S.sopq);r.style.display=(!q||r.getAttribute('data-sopn').indexOf(q)>=0)?'flex':'none'});var sn=$('#sop-n');if(sn)sn.textContent=sopCount((S.dirAll||[]).map(function(c){return {nombre:c.nombre}})).replace(/&quot;|&#39;|&amp;|&lt;|&gt;/g,function(m){return {'&quot;':'"','&#39;':"'",'&amp;':'&','&lt;':'<','&gt;':'>'}[m]});return}
   if(e.target.dataset.k&&S.draft){S.draft[e.target.dataset.k]=e.target.value;var side=$('.preview-side');if(side)side.innerHTML='<span class="eyebrow">Así la ven tus socios</span>'+membCard({nombre:S.draft.nombre||'Tu cafetería',ciudad:S.draft.ciudad,logo:S.draft.logo,desde:S.draft.desde,hasta:S.draft.hasta},true)}
 });
 document.addEventListener('change',function(e){
